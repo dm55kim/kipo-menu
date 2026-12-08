@@ -89,9 +89,10 @@
   }
 
   section.cat { margin-top: 30px; scroll-margin-top: 66px; position: relative; }
-  .cat-head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
-  .cat-head img { height: 46px; width: auto; }
-  .cat-head span { font-size: 14px; color: var(--sub); font-weight: 700; padding-bottom: 6px; }
+  .cat-head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; padding-right: 72px; }
+  /* 긴 제목 이미지는 비율을 유지한 채 줄어들어, 옆 번역 제목이 세로로 깨지지 않게 */
+  .cat-head img { height: 46px; width: auto; min-width: 0; flex: 0 1 auto; object-fit: contain; object-position: left bottom; }
+  .cat-head span { flex: none; white-space: nowrap; font-size: 14px; color: var(--sub); font-weight: 700; padding-bottom: 6px; }
   .cat-deco { position: absolute; right: 0; top: -4px; height: 54px; width: auto; max-width: 70px; object-fit: contain; opacity: .95; }
 
   .item { padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -109,6 +110,36 @@
     font-size: 10px; font-weight: 800; letter-spacing: .5px; color: #fff; background: var(--star);
     padding: 2px 6px; border-radius: 4px;
   }
+
+  /* 요리 / 주류 전환 */
+  .mode {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-top: 14px;
+    border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #fff;
+  }
+  .mode button {
+    border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; font-weight: 800;
+    padding: 12px 0; cursor: pointer; min-height: 46px;
+  }
+  .mode button.on { background: var(--ink); color: #fff; }
+
+  /* 주류 */
+  .winelist { width: 200px; margin: 26px auto 0; }
+  .item.wine .name { font-size: 15.5px; }
+  .meta { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .meta .lbl { margin-right: 5px; font-size: 12px; }
+  .abv { color: var(--star); font-weight: 700; margin-left: 8px; white-space: nowrap; }
+  .abv::before { content: "ALC "; font-size: 10px; }
+  .nat {
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: 2px;
+    width: 17px; height: 17px; margin-left: 6px; border: 1.5px solid var(--ink); border-radius: 50%;
+    font-size: 11px; font-weight: 800; line-height: 1;
+  }
+  .legend .nat { margin-left: 0; }
+  .cat-note { font-size: 13px; color: var(--sub); margin: 0 0 4px; }
+  .multi { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; font-size: 13px; }
+  .multi span { display: inline-flex; align-items: baseline; gap: 6px; }
+  .multi em { font-style: normal; color: var(--sub); }
+  .multi .price { font-size: 15px; }
 
   .legend { font-size: 12px; color: var(--sub); margin-top: 14px; }
   .legend .star { margin-right: 2px; }
@@ -330,6 +361,217 @@ const MENU = [
   }
 ];
 
+/* ============================================================
+   주류 데이터 (기준: 261124_기포_메뉴판_최종.ai 2·3페이지)
+   - ko: 한글 이름 / name: 원어 이름 / from: 원산지(한글)
+   - grapes, notes 는 한글로 적으면 아래 사전(GRAPE, NOTE)에서 자동 번역됩니다.
+     사전에 없는 단어는 한글 그대로 표시되니, 새 단어는 사전에 추가해 주세요.
+   - n: true → ⓝ (내추럴 와인) 표시
+   ============================================================ */
+const W = (ko, name, from, price, grapes, notes, abv, n) => ({ ko, name, from, price, grapes, notes, abv, n });
+
+const WINES = [
+  { id: "champagne", headImg: "img/h_champagne.png", deco: "img/whiteglass.png",
+    title: { en: "Champagne", zh: "香槟", ja: "シャンパーニュ", ko: "샴페인" },
+    items: [
+      W("모엣 샹동", "Moet & Chandon Imperial Brut", "", "138,000", "피노누아50%, 샤르도네30%, 피노 뮈니에20%", "사과, 멜론, 오렌지, 레몬", "12.5"),
+      W("베르나르 비죠따", "Bernard Bijotat", "", "147,000", "피노누아10%, 샤르도네30%, 피노 뮈니에60%", "복숭아, 사과, 브리오슈, 바닐라", "12.5"),
+      W("멈 그랑 꼬르동", "G.H.Mumm, Grand Cordon", "", "153,000", "피노누아45%, 샤르도네30%, 피노 뮈니에25%", "청사과, 레몬, 바닐라", "12.5"),
+      W("뵈브 클리코", "Veuve Clicquot Yellow Label", "", "161,000", "피노누아50%, 샤르도네20%, 피노 뮈니에30%", "진저, 아몬드, 브리오슈, 무화과", "12"),
+      W("찰스 하이직 브뤼 리저브", "Charles Heidsieck Brut Reserve", "", "178,000", "피노누아40%, 샤르도네40%, 피노 뮈니에20%", "살구, 자두, 아몬드, 브리오슈", "12"),
+      W("떼땅져 리저브", "Taittinger Brut Reserve", "", "184,000", "피노누아40%, 샤르도네40%, 피노 뮈니에20%", "복숭아, 사과, 브리오슈, 바닐라", "12.5"),
+      W("파이퍼 하이직 에센셜", "Piper Heidsieck Essentiel", "", "179,000", "피노누아44%, 샤르도네22%, 피노 뮈니에34%", "멜론, 아몬드, 붉은사과", "12"),
+      W("루이나 블랑드 블랑", "Ruinart Blanc de Blancs", "", "216,000", "샤르도네100%", "레몬, 아몬드, 아카시아", "12"),
+      W("볼랭저 스페셜 꿔베 브리", "Bollinger, Special Cuvee Brut", "", "258,000", "피노누아44%, 샤르도네22%, 피노 뮈니에34%", "복숭아, 무화과, 바닐라", "12"),
+      W("돔 페리뇽 2013", "Dom Perignon 2013 Blanc", "", "534,000", "피노누아33%, 샤르도네38%, 피노 뮈니에29%", "백도, 감귤, 미네랄, 브리오슈", "12.5"),
+      W("파이퍼 하이직 레어 2008", "Piper Heidsieck, Rare 2008", "", "568,000", "피노누아30%, 샤르도네70%", "레몬, 살구, 파인애플, 미네랄", "12"),
+      W("크룩 그랑 뀌베", "Krug, Grande Cuvee", "", "594,000", "피노누아43%, 샤르도네35%, 피노 뮈니에22%", "레몬, 라임, 백도, 꿀", "12"),
+    ] },
+  { id: "sparkling", headImg: "img/h_sparkling.png", deco: "img/whiteglass.png",
+    title: { en: "Sparkling", zh: "起泡酒", ja: "スパークリング", ko: "스파클링" },
+    items: [
+      W("고타 데 마라비야", "Gota de Maravilla Brut CAVA", "스페인", "59,300", "마카베오50%, 샤렐로30%, 파레야다20%", "청사과, 배, 아몬드", "11.5"),
+      W("폴 드 코스트", "Paul De Coaste Blanc De Blancs", "프랑스", "69,800", "샤르도네50%, 위니블랑50%", "오렌지, 배, 청사과, 버터", "12"),
+      W("스프링 시드 집시", "Spring Seed Gypsy Blanc De Blanc", "호주", "79,200", "샤도네이100%", "청사과, 청귤, 시트러스", "12"),
+      W("캬바레 까바", "Caberet Cava Brut", "스페인", "83,600", "자렐로40%, 마카베오30%, 파렐라다30%", "사과, 모과, 배", "11.5"),
+      W("차콜리 펫낫", "Chacoli Pet Nat", "칠레", "110,500", "파이스100%", "오렌지, 수박, 딸기", "12.4", true),
+      W("클레레뜨 드 디", "Clairette De Die Domaine Monge Gran", "프랑스", "96,700", "무스카 아쁘띠그랭85%, 클레렛 블랑쉬15%", "베르가못, 아카시아, 흰꽃", "8"),
+      W("루미네상스", "AOP Brut Domaine Des Herbauges Luminiscence", "프랑스", "105,600", "샤르도네40%, 그롤르30%, 브로고뉴15%", "배, 라임, 브리오슈, 버터", "12.5"),
+      W("코스타딜라 330slm", "Costadila 330 slm", "이탈리아", "114,600", "글레라100%", "복숭아, 라임, 시트러스", "11.5", true),
+    ] },
+  { id: "white", headImg: "img/h_white.png", deco: "img/whiteglass.png",
+    title: { en: "White", zh: "白葡萄酒", ja: "白ワイン", ko: "화이트" },
+    items: [
+      W("타야의 인사 쇼비뇽블랑", "Thaya Vinarstvi Sauvignon Blanc", "체코", "62,800", "쇼비뇽 블랑100%", "블랙커런트, 스모키, 라임", "12"),
+      W("타야의 인사 뮤슈카트", "Thaya Vinarstvi Muskat Moravsky", "체코", "67,700", "뮤스카트 모라브스키100%", "엘더플라워, 시트러스, 미네랄", "11.5"),
+      W("뮤직베이", "Music Bay", "뉴질랜드", "74,400", "쇼비뇽 블랑100%", "멜론, 패션푸르츠, 라임제스트", "13"),
+      W("아뚜알레", "Attuale", "이탈리아", "77,600", "샤르도네100%", "레몬, 복숭아, 버터, 파인애플", "12.5"),
+      W("갈리시앙", "Gallician", "프랑스", "79,800", "루싼느60%, 마르산느30%, 비오니에10%", "모과, 꿀, 화이트플라워", "13"),
+      W("도멘 알리망 로그네", "Domaine Allimant Laugnerr", "프랑스", "88,400", "게뷔르츠트라미너100%", "복숭아, 살구, 장미, 꿀", "12.7"),
+      W("팝콘", "Popcorn", "프랑스", "89,700", "쇼비뇽 블랑100%", "라임, 풋사과, 구스베리", "12.5", true),
+      W("알즈", "Alz", "프랑스", "91,600", "샤도네이85%, 쇼비뇽/슈냉블랑15%", "미네랄, 오렌지", "12.5", true),
+      W("레 쉐 생트 앙투완 피노그리", "Les Chais Saint Antoine Pinot Gris", "프랑스", "96,700", "피노그리100%", "살구, 아카시아꿀, 스모키", "12.5"),
+      W("레 쉐 생트 앙투완 리슬링", "Les Chais Saint Antoine Riesling", "프랑스", "98,700", "리슬링100%", "미네랄, 레몬", "12.5"),
+      W("쁘띠 샤블리", "Petit Chablis", "프랑스", "119,200", "샤르도네100%", "레몬, 키위, 청사과, 미네랄", "12.5"),
+      W("까홀린 방 꽁트흐 꾸흐", "Contre cœur 2023", "프랑스", "132,800", "쇼비뇽블랑100%", "시트러스, 레몬, 미네랄", "13"),
+      W("아프리 샤도네이", "Apri Chardonnay", "체코", "134,200", "샤도네이100%", "파인애플, 제비꽃, 들꽃", "13"),
+      W("샤블리 라 그랑드 숌므 2022", "Chablis, La Grande Chaume 2022", "프랑스", "157,000", "샤르도네100%", "복숭아, 헤이즐럿, 미네랄", "13"),
+    ] },
+  { id: "red", headImg: "img/h_red.png", deco: "img/redglass.png",
+    title: { en: "Red", zh: "红葡萄酒", ja: "赤ワイン", ko: "레드" },
+    items: [
+      W("라 크라사드 블랙", "La Croisade Black", "프랑스", "60,700", "카베르네쇼비뇽50%, 시라50%", "자두, 블랙커런트, 바닐라", "12.5"),
+      W("테라자스 리제르바", "Terrazas Reserva", "아르헨티나", "74,600", "말백100%", "블랙베리, 딸기", "14"),
+      W("후안길 실버", "Juangil Silver Label", "스페인", "86,400", "모나스트렐100%", "자두, 체리, 다크초코", "15"),
+      W("베니텐데 끼안티 슈페리오레", "Benintende Chianti Superiore", "이탈리아", "92,200", "산지오베제100%", "말린무화과, 삼나무, 감초", "13.5"),
+      W("라 클로제리 드 말레스까스", "La Closerie De Malescasse", "프랑스", "99,800", "메를로58%, 베르도9%, 카베르네쇼비뇽33%", "자두, 라즈베리, 후추, 코코아", "14"),
+      W("나뚜르", "Nature", "프랑스", "115,600", "피노누아100%", "레몬, 백도, 오렌지", "13", true),
+      W("몰리두커 더 복서", "Mollydooker, The Boxer", "호주", "117,400", "시라100%", "바닐라, 오크, 다크초코", "16"),
+      W("까브 드 비세", "Cave De Bissey", "프랑스", "123,700", "피노누아100%", "라즈베리, 체리, 딸기", "12.5"),
+      W("일라헤", "Illahe Pinot Noir", "미국", "138,700", "피노누아100%", "로즈마리, 딸기, 삼나무, 백후추", "14"),
+    ] },
+  { id: "orange", headImg: "img/h_orange.png", deco: "img/whiteglass.png",
+    title: { en: "Orange", zh: "橙酒", ja: "オレンジワイン", ko: "오렌지" },
+    items: [
+      W("에소테리코", "Unico Zelo, Esoterico", "호주", "87,600", "피아노31%, 지비뽀29%, 지알로40%", "귤, 오렌지, 살구, 홍차", "13.5"),
+      W("나랑하", "Naranja", "칠레", "99,600", "알레얀드리아100%", "말린 살구, 아로마, 오렌지", "13"),
+      W("바잔스", "Byzance", "프랑스", "104,600", "뮈스카 아 프티 그랭100%", "살구, 복숭아, 얼그레이", "14"),
+      W("모스카", "Mosca", "이탈리아", "106,600", "모스카토100%", "망고, 파파야, 복숭아", "11"),
+      W("마크 크레덴바이스 륀 아부아", "Marc Kreydenweiss Lune a Boire", "프랑스", "118,800", "게부르츠트라미너30%, 피노그리40%, 실바너30%", "레몬, 백도, 오렌지", "13"),
+      W("옹딘블랑", "Ondine Blanc", "프랑스", "124,700", "그루나슈블랑40%, 마카베우40%, 뮈스카아 프티 그랭20%", "복합적인 열대과일, 오렌지", "13.5"),
+    ] },
+];
+
+/* 와인 외 주류·음료 (prices: [[가격, 라벨키], ...]) */
+const EXTRAS = [
+  { id: "glass", headImg: "img/h_glass.png", deco: "img/redglass.png",
+    title: { en: "By the Glass", zh: "杯装酒", ja: "グラスワイン", ko: "글라스 와인" },
+    items: [
+      { ko: "샴꼬 (기포와인 + 꼬냑)", price: "17,000",
+        name: { en: "Sham-Ko (sparkling wine + cognac)", zh: "香槟干邑（起泡酒 + 干邑）", ja: "シャムコ（スパークリングワイン＋コニャック）" } },
+      { ko: "글라스 와인 (Red, White, Sparkling 1가지 선택)", price: "14,000",
+        name: { en: "Glass of Wine (choose Red, White or Sparkling)", zh: "杯装葡萄酒（红 / 白 / 起泡 任选一种）", ja: "グラスワイン（赤・白・スパークリングから1つ）" } },
+      { ko: "논알콜 와인 (Non-Alc Red, White 1가지 선택)", price: "15,000",
+        name: { en: "Non-Alcoholic Wine (choose Red or White)", zh: "无醇葡萄酒（红 / 白 任选一种）", ja: "ノンアルコールワイン（赤・白から1つ）" } },
+    ] },
+  { id: "cognac", headImg: "img/h_cognac.png",
+    title: { en: "Cognac & Whisky", zh: "干邑 & 威士忌", ja: "コニャック＆ウイスキー", ko: "꼬냑 & 위스키" },
+    note: { ko: "위스키는 별도 문의 주시면 현재 보유중인 List를 안내드립니다.",
+            en: "For whisky, please ask our staff — we'll show you what we currently have.",
+            zh: "威士忌请咨询店员，我们会为您介绍现有酒款。",
+            ja: "ウイスキーはスタッフにお尋ねください。現在ご用意している銘柄をご案内します。" },
+    items: [
+      { ko: "라뇨 사부랑 V.S.O.P 프리미에 크뤼", sub: "Ragnaud Sabourin 1er Cru V.S.O.P", prices: [["390,000", "bottle"], ["19,000", "shot"]] },
+      { ko: "라뇨 사부랑 X.O 프리미에 크뤼", sub: "Ragnaud Sabourin 1er Cru X.O", prices: [["590,000", "bottle"], ["30,000", "shot"]] },
+    ] },
+  { id: "tower", headImg: "img/h_tower.png", deco: "img/tower.png",
+    title: { en: "Champagne Tower", zh: "香槟塔", ja: "シャンパンタワー", ko: "샴페인 타워" },
+    items: [
+      { ko: "2단 : 샴페인&스파클링 와인 1병 주문",
+        name: { en: "2 tiers — with an order of 1 bottle of Champagne or sparkling wine", zh: "2层 — 点一瓶香槟或起泡酒即可", ja: "2段 — シャンパン・スパークリングワインを1本ご注文で" } },
+      { ko: "3단 : 샴페인&스파클링 와인 2병 주문",
+        name: { en: "3 tiers — with an order of 2 bottles of Champagne or sparkling wine", zh: "3层 — 点两瓶香槟或起泡酒即可", ja: "3段 — シャンパン・スパークリングワインを2本ご注文で" } },
+    ] },
+  { id: "etc", headImg: "img/h_etc.png",
+    title: { en: "Others", zh: "其他", ja: "その他", ko: "기타" },
+    items: [
+      { ko: "일품진로", price: "35,000", name: { en: "Ilpoom Jinro (premium Korean soju)", zh: "一品真露（高级韩国烧酒）", ja: "一品眞露（韓国プレミアム焼酎）" } },
+      { ko: "스텔라", price: "10,000", name: { en: "Stella Artois (beer)", zh: "时代啤酒 Stella Artois", ja: "ステラ・アルトワ（ビール）" } },
+      { ko: "제로 콜라/제로 스프라이트/토닉", price: "4,000", name: { en: "Coke Zero / Sprite Zero / Tonic", zh: "零度可乐 / 零度雪碧 / 汤力水", ja: "コーラゼロ / スプライトゼロ / トニック" } },
+      { ko: "산베네데토", price: "5,000", name: { en: "San Benedetto (mineral water)", zh: "圣碧涛矿泉水", ja: "サンベネデット（ミネラルウォーター）" } },
+      { ko: "오렌지/레몬 에이드", price: "9,000", name: { en: "Orange / Lemon Ade", zh: "橙子 / 柠檬气泡饮", ja: "オレンジ / レモンエード" } },
+      { ko: "브로큰 차지", price: "15,000", name: { en: "Breakage charge (broken glass)", zh: "打碎酒杯赔偿费", ja: "グラス破損料" } },
+      { ko: "레몬슬라이스", price: "2,000", name: { en: "Lemon slices", zh: "柠檬片", ja: "レモンスライス" } },
+      { ko: "콜키지", prices: [["40,000", "corkWine"], ["60,000~80,000", "corkOther"]], name: { en: "Corkage", zh: "开瓶费", ja: "持ち込み料（コルケージ）" } },
+    ] },
+];
+
+/* ---------- 번역 사전: 한글 → [영어, 중국어, 일본어] ---------- */
+const GRAPE = {
+  "피노누아": ["Pinot Noir", "黑皮诺", "ピノ・ノワール"],
+  "샤르도네": ["Chardonnay", "霞多丽", "シャルドネ"],
+  "샤도네이": ["Chardonnay", "霞多丽", "シャルドネ"],
+  "피노 뮈니에": ["Pinot Meunier", "莫尼耶皮诺", "ピノ・ムニエ"],
+  "쇼비뇽 블랑": ["Sauvignon Blanc", "长相思", "ソーヴィニヨン・ブラン"],
+  "쇼비뇽블랑": ["Sauvignon Blanc", "长相思", "ソーヴィニヨン・ブラン"],
+  "쇼비뇽/슈냉블랑": ["Sauvignon Blanc / Chenin Blanc", "长相思 / 白诗南", "ソーヴィニヨン・ブラン / シュナン・ブラン"],
+  "뮤스카트 모라브스키": ["Muškát Moravský", "摩拉维亚麝香", "ムシュカート・モラフスキー"],
+  "루싼느": ["Roussanne", "胡珊", "ルーサンヌ"],
+  "마르산느": ["Marsanne", "玛珊", "マルサンヌ"],
+  "비오니에": ["Viognier", "维欧尼", "ヴィオニエ"],
+  "게뷔르츠트라미너": ["Gewürztraminer", "琼瑶浆", "ゲヴュルツトラミネール"],
+  "게부르츠트라미너": ["Gewürztraminer", "琼瑶浆", "ゲヴュルツトラミネール"],
+  "피노그리": ["Pinot Gris", "灰皮诺", "ピノ・グリ"],
+  "리슬링": ["Riesling", "雷司令", "リースリング"],
+  "마카베오": ["Macabeo", "马卡贝奥", "マカベオ"],
+  "마카베우": ["Macabeu", "马卡贝奥", "マカブー"],
+  "샤렐로": ["Xarel·lo", "沙雷洛", "チャレッロ"],
+  "자렐로": ["Xarel·lo", "沙雷洛", "チャレッロ"],
+  "파레야다": ["Parellada", "帕雷亚达", "パレリャーダ"],
+  "파렐라다": ["Parellada", "帕雷亚达", "パレリャーダ"],
+  "위니블랑": ["Ugni Blanc", "白玉霓", "ユニ・ブラン"],
+  "파이스": ["País", "派斯", "パイス"],
+  "무스카 아쁘띠그랭": ["Muscat à Petits Grains", "小粒白麝香", "ミュスカ・ア・プティ・グラン"],
+  "뮈스카 아 프티 그랭": ["Muscat à Petits Grains", "小粒白麝香", "ミュスカ・ア・プティ・グラン"],
+  "뮈스카아 프티 그랭": ["Muscat à Petits Grains", "小粒白麝香", "ミュスカ・ア・プティ・グラン"],
+  "클레렛 블랑쉬": ["Clairette Blanche", "白克莱雷", "クレレット・ブランシュ"],
+  "그롤르": ["Grolleau", "格罗洛", "グロロー"],
+  "브로고뉴": ["Melon de Bourgogne", "勃艮第香瓜", "ムロン・ド・ブルゴーニュ"],
+  "글레라": ["Glera", "格雷拉", "グレーラ"],
+  "카베르네쇼비뇽": ["Cabernet Sauvignon", "赤霞珠", "カベルネ・ソーヴィニヨン"],
+  "시라": ["Syrah", "西拉", "シラー"],
+  "말백": ["Malbec", "马尔贝克", "マルベック"],
+  "모나스트렐": ["Monastrell", "慕合怀特", "モナストレル"],
+  "산지오베제": ["Sangiovese", "桑娇维塞", "サンジョヴェーゼ"],
+  "메를로": ["Merlot", "梅洛", "メルロー"],
+  "베르도": ["Petit Verdot", "小味儿多", "プティ・ヴェルド"],
+  "피아노": ["Fiano", "菲亚诺", "フィアーノ"],
+  "지비뽀": ["Zibibbo", "济比博", "ジビッボ"],
+  "지알로": ["Moscato Giallo", "黄麝香", "モスカート・ジャッロ"],
+  "알레얀드리아": ["Muscat of Alexandria", "亚历山大麝香", "マスカット・オブ・アレキサンドリア"],
+  "모스카토": ["Moscato", "莫斯卡托", "モスカート"],
+  "실바너": ["Sylvaner", "西万尼", "シルヴァーナー"],
+  "그루나슈블랑": ["Grenache Blanc", "白歌海娜", "グルナッシュ・ブラン"],
+};
+const NOTE = {
+  "사과": ["Apple", "苹果", "リンゴ"], "멜론": ["Melon", "甜瓜", "メロン"], "오렌지": ["Orange", "橙子", "オレンジ"],
+  "레몬": ["Lemon", "柠檬", "レモン"], "복숭아": ["Peach", "桃子", "桃"], "브리오슈": ["Brioche", "布里欧修", "ブリオッシュ"],
+  "바닐라": ["Vanilla", "香草", "バニラ"], "청사과": ["Green apple", "青苹果", "青リンゴ"], "풋사과": ["Green apple", "青苹果", "青リンゴ"],
+  "붉은사과": ["Red apple", "红苹果", "赤リンゴ"], "진저": ["Ginger", "姜", "ジンジャー"], "아몬드": ["Almond", "杏仁", "アーモンド"],
+  "무화과": ["Fig", "无花果", "イチジク"], "말린무화과": ["Dried fig", "无花果干", "干しイチジク"], "살구": ["Apricot", "杏", "アプリコット"],
+  "말린 살구": ["Dried apricot", "杏干", "干しアンズ"], "자두": ["Plum", "李子", "プラム"], "아카시아": ["Acacia", "洋槐花", "アカシア"],
+  "아카시아꿀": ["Acacia honey", "洋槐蜜", "アカシアハチミツ"], "꿀": ["Honey", "蜂蜜", "ハチミツ"], "백도": ["White peach", "白桃", "白桃"],
+  "감귤": ["Tangerine", "柑橘", "柑橘"], "귤": ["Mandarin", "橘子", "みかん"], "청귤": ["Green tangerine", "青橘", "青みかん"],
+  "미네랄": ["Minerality", "矿物感", "ミネラル"], "파인애플": ["Pineapple", "菠萝", "パイナップル"], "라임": ["Lime", "青柠", "ライム"],
+  "라임제스트": ["Lime zest", "青柠皮", "ライムピール"], "블랙커런트": ["Blackcurrant", "黑加仑", "カシス"], "스모키": ["Smoky", "烟熏", "スモーキー"],
+  "엘더플라워": ["Elderflower", "接骨木花", "エルダーフラワー"], "시트러스": ["Citrus", "柑橘", "シトラス"],
+  "패션푸르츠": ["Passion fruit", "百香果", "パッションフルーツ"], "버터": ["Butter", "黄油", "バター"], "모과": ["Quince", "榅桲", "カリン"],
+  "화이트플라워": ["White flowers", "白花", "白い花"], "흰꽃": ["White flowers", "白花", "白い花"], "장미": ["Rose", "玫瑰", "バラ"],
+  "구스베리": ["Gooseberry", "醋栗", "グーズベリー"], "키위": ["Kiwi", "猕猴桃", "キウイ"], "제비꽃": ["Violet", "紫罗兰", "スミレ"],
+  "들꽃": ["Wildflowers", "野花", "野の花"], "헤이즐럿": ["Hazelnut", "榛子", "ヘーゼルナッツ"], "배": ["Pear", "梨", "洋梨"],
+  "수박": ["Watermelon", "西瓜", "スイカ"], "딸기": ["Strawberry", "草莓", "イチゴ"], "베르가못": ["Bergamot", "佛手柑", "ベルガモット"],
+  "블랙베리": ["Blackberry", "黑莓", "ブラックベリー"], "체리": ["Cherry", "樱桃", "チェリー"], "다크초코": ["Dark chocolate", "黑巧克力", "ダークチョコ"],
+  "삼나무": ["Cedar", "雪松", "シダー"], "감초": ["Licorice", "甘草", "甘草"], "라즈베리": ["Raspberry", "覆盆子", "ラズベリー"],
+  "후추": ["Pepper", "胡椒", "コショウ"], "백후추": ["White pepper", "白胡椒", "白コショウ"], "코코아": ["Cocoa", "可可", "ココア"],
+  "오크": ["Oak", "橡木", "オーク"], "로즈마리": ["Rosemary", "迷迭香", "ローズマリー"], "홍차": ["Black tea", "红茶", "紅茶"],
+  "아로마": ["Aromatic", "芳香", "アロマティック"], "얼그레이": ["Earl Grey", "伯爵茶", "アールグレイ"], "망고": ["Mango", "芒果", "マンゴー"],
+  "파파야": ["Papaya", "木瓜", "パパイヤ"], "복합적인 열대과일": ["Complex tropical fruit", "复合热带水果", "複雑なトロピカルフルーツ"],
+};
+const COUNTRY = {
+  "프랑스": ["France", "法国", "フランス"], "스페인": ["Spain", "西班牙", "スペイン"], "이탈리아": ["Italy", "意大利", "イタリア"],
+  "체코": ["Czech Republic", "捷克", "チェコ"], "뉴질랜드": ["New Zealand", "新西兰", "ニュージーランド"], "호주": ["Australia", "澳大利亚", "オーストラリア"],
+  "칠레": ["Chile", "智利", "チリ"], "아르헨티나": ["Argentina", "阿根廷", "アルゼンチン"], "미국": ["USA", "美国", "アメリカ"],
+};
+const LI = { en: 0, zh: 1, ja: 2 };
+const tr = (dict, ko, lang) => lang === "ko" ? ko : ((dict[ko] || [])[LI[lang]] || ko);
+const sep = { en: ", ", zh: "、", ja: "、", ko: ", " };
+// "피노누아50%, 샤르도네30%" → "Pinot Noir 50%, Chardonnay 30%"
+const grapesText = (s, lang) => s.split(/,\s*/).map(g => {
+  const m = g.trim().match(/^(.*?)\s*(\d+%)$/);
+  return m ? `${tr(GRAPE, m[1], lang)} ${m[2]}` : tr(GRAPE, g.trim(), lang);
+}).join(sep[lang]);
+const notesText = (s, lang) => s.split(/,\s*/).map(x => tr(NOTE, x.trim(), lang)).join(sep[lang]);
+
 /* 화면 문구 */
 const UI = {
   en: {
@@ -340,6 +582,11 @@ const UI = {
     newLabel: "NEW",
     review: "Tag us on Instagram or leave a Naver / Google receipt review, and we'll treat you to a perilla-oil ice cream!",
     prices: "All prices are in Korean won (₩).",
+    food: "Food", drinks: "Drinks",
+    wineAll: "Prices are per bottle.",
+    natural: "Natural wine",
+    bottle: "Bottle", shot: "Shot",
+    corkWine: "Wine", corkOther: "Whisky / sake / other",
   },
   zh: {
     must: "每桌须点一瓶酒，或每人至少点一杯酒水。",
@@ -349,6 +596,11 @@ const UI = {
     newLabel: "新品",
     review: "在 Instagram 标记我们，或在 Naver / Google 留下消费评价，即可获赠紫苏油冰淇淋一份！",
     prices: "价格单位为韩元（₩）。",
+    food: "餐食", drinks: "酒水",
+    wineAll: "葡萄酒价格均为整瓶价格。",
+    natural: "自然酒",
+    bottle: "整瓶", shot: "单杯",
+    corkWine: "葡萄酒", corkOther: "威士忌 / 清酒 / 其他",
   },
   ja: {
     must: "ボトル1本、またはお一人様1ドリンクのご注文をお願いしております。",
@@ -358,6 +610,11 @@ const UI = {
     newLabel: "NEW",
     review: "Instagramでタグ付け、またはNaver・Googleでレシートレビューを投稿いただくと、エゴマ油アイスクリームをプレゼント！",
     prices: "価格は韓国ウォン（₩）表示です。",
+    food: "料理", drinks: "ドリンク",
+    wineAll: "ワインの価格はボトル価格です。",
+    natural: "ナチュラルワイン",
+    bottle: "ボトル", shot: "ショット",
+    corkWine: "ワイン", corkOther: "ウイスキー・日本酒・その他",
   },
   ko: {
     must: "1Bottle or 1인 1주류 주문 필수",
@@ -367,26 +624,27 @@ const UI = {
     newLabel: "New",
     review: "인스타그램 태그 혹은 네이버&구글 영수증 리뷰를 해주시면 들기름 아이스크림을 드려요",
     prices: "",
+    food: "요리", drinks: "주류",
+    wineAll: "와인 가격은 병 기준입니다.",
+    natural: "내추럴 와인",
+    bottle: "병", shot: "잔",
+    corkWine: "와인", corkOther: "위스키/사케/기타",
   },
 };
 
 const LANGS = [["en", "EN"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let view = "food";   // "food" | "drinks"
 
-function render(lang) {
-  const t = UI[lang];
+function catHead(c, lang) {
+  return `${c.deco ? `<img class="cat-deco" src="${c.deco}" alt="">` : ""}
+    <div class="cat-head"><img src="${c.headImg}" alt="${esc(c.title.en)}">${lang === "en" ? "" : `<span>${esc(c.title[lang])}</span>`}</div>`;
+}
+
+function foodHTML(lang, t) {
   const html = [];
-  html.push(`<div class="notice">
-      <p class="must">${esc(t.must)}</p>
-      <p>${esc(t.cover)}</p>
-      <p class="perks">${esc(t.perks)}</p>
-    </div>`);
-  html.push(`<nav class="tabs">${MENU.map(c => `<button type="button" data-jump="${c.id}">${esc(c.title[lang])}</button>`).join("")}</nav>`);
-
   for (const c of MENU) {
-    html.push(`<section class="cat" id="${c.id}">
-      <img class="cat-deco" src="${c.deco}" alt="">
-      <div class="cat-head"><img src="${c.headImg}" alt="${esc(c.title.en)}">${lang === "en" ? "" : `<span>${esc(c.title[lang])}</span>`}</div>`);
+    html.push(`<section class="cat" id="${c.id}">${catHead(c, lang)}`);
     for (const it of c.items) {
       const name = lang === "ko" ? it.ko : it.name[lang];
       html.push(`<div class="item">
@@ -401,8 +659,68 @@ function render(lang) {
     }
     html.push(`</section>`);
   }
-
   html.push(`<p class="legend"><span class="star">★</span>${esc(t.legend)}${t.prices ? " &nbsp;·&nbsp; " + esc(t.prices) : ""}</p>`);
+  return html.join("");
+}
+
+function drinksHTML(lang, t) {
+  const html = [`<img class="winelist" src="img/winelist.png" alt="kipo Wine List">`];
+  for (const c of WINES) {
+    html.push(`<section class="cat" id="${c.id}">${catHead(c, lang)}`);
+    for (const w of c.items) {
+      const from = w.from ? tr(COUNTRY, w.from, lang) : "";
+      const nat = w.n ? `<span class="nat" title="${esc(t.natural)}">n</span>` : "";
+      // 외국어: 원어 이름이 크게, 한글 이름은 작게 / 한국어: 한글 이름이 크게, 원어 이름은 작게
+      const big = lang === "ko" ? w.ko : w.name;
+      const small = lang === "ko" ? w.name : w.ko;
+      html.push(`<div class="item wine">
+        <div class="row">
+          <div class="name">${esc(big)}${nat}</div>
+          <div class="price">${esc(w.price)}</div>
+        </div>
+        <div class="ko">${esc(small)}${from ? ` · ${esc(from)}` : ""}<span class="abv">${esc(w.abv)}%</span></div>
+        <div class="meta"><span class="lbl">🍇</span>${esc(grapesText(w.grapes, lang))}</div>
+        <div class="meta"><span class="lbl">🍷</span>${esc(notesText(w.notes, lang))}</div>
+      </div>`);
+    }
+    html.push(`</section>`);
+  }
+  for (const c of EXTRAS) {
+    html.push(`<section class="cat" id="${c.id}">${catHead(c, lang)}`);
+    if (c.note) html.push(`<p class="cat-note">${esc(c.note[lang])}</p>`);
+    for (const it of c.items) {
+      const big = lang === "ko" ? it.ko : (it.name ? it.name[lang] : it.sub);
+      const small = lang === "ko" ? (it.sub || "") : it.ko;
+      const priceCol = it.price ? `<div class="price">${esc(it.price)}</div>` : "";
+      const multi = it.prices ? `<div class="multi">${it.prices.map(([p, k]) =>
+        `<span><em>${esc(t[k])}</em><b class="price">${esc(p)}</b></span>`).join("")}</div>` : "";
+      html.push(`<div class="item">
+        <div class="row"><div class="name">${esc(big)}</div>${priceCol}</div>
+        ${small && small !== big ? `<div class="ko">${esc(small)}</div>` : ""}
+        ${multi}
+      </div>`);
+    }
+    html.push(`</section>`);
+  }
+  html.push(`<p class="legend"><span class="nat">n</span> ${esc(t.natural)} &nbsp;·&nbsp; ${esc(t.wineAll)}${t.prices ? " " + esc(t.prices) : ""}</p>`);
+  return html.join("");
+}
+
+function render(lang) {
+  const t = UI[lang];
+  const cats = view === "food" ? MENU : WINES.concat(EXTRAS);
+  const html = [];
+  html.push(`<div class="notice">
+      <p class="must">${esc(t.must)}</p>
+      <p>${esc(t.cover)}</p>
+      <p class="perks">${esc(t.perks)}</p>
+    </div>`);
+  html.push(`<div class="mode">
+      <button type="button" data-view="food" class="${view === "food" ? "on" : ""}">${esc(t.food)}</button>
+      <button type="button" data-view="drinks" class="${view === "drinks" ? "on" : ""}">${esc(t.drinks)}</button>
+    </div>`);
+  html.push(`<nav class="tabs">${cats.map(c => `<button type="button" data-jump="${c.id}">${esc(c.title[lang])}</button>`).join("")}</nav>`);
+  html.push(view === "food" ? foodHTML(lang, t) : drinksHTML(lang, t));
   html.push(`<div class="review">
       <img class="deco-in" src="img/icecream.png" alt="">
       <span class="ig">@kipo_sinsa</span>
@@ -430,6 +748,13 @@ document.addEventListener("click", e => {
   if (b) {
     if (location.hash === "#" + b.dataset.lang) show();
     else location.hash = b.dataset.lang;
+    return;
+  }
+  const v = e.target.closest("[data-view]");
+  if (v) {
+    view = v.dataset.view;
+    render(location.hash.slice(1));
+    window.scrollTo(0, 0);
     return;
   }
   const j = e.target.closest("[data-jump]");
