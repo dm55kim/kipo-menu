@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kipo Menu</title>
+<meta name="claude:search" content="A multilingual mobile food menu for a wine bar. Visitors pick English, Chinese, Japanese or Korean and browse dishes, sides, pasta and desserts with prices in won. Playful hand-drawn headings and food illustrations on a warm off-white page. Similar to a QR code table menu.">
+<meta name="color-scheme" content="light">
+<meta name="description" content="kipo sinsa — Food menu in English, 中文, 日本語, 한국어">
+<meta name="theme-color" content="#ffffff">
+<style>
+  :root {
+    --ink: #222;
+    --sub: #6b6b6b;
+    --line: #ececec;
+    --pink: #e0457b;
+    --star: #ea6a3f;
+    --navy: #2b2f7a;
+    --bg: #fffdf9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "PingFang SC", "Hiragino Sans", "Noto Sans SC", "Noto Sans JP", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.45;
+  }
+  /* 원본에서 잘라낸 이미지의 흰 배경이 크림색 바탕에 자연스럽게 섞이도록 */
+  img { display: block; max-width: 100%; mix-blend-mode: multiply; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 20px; position: relative; }
+
+  /* ---------- Language select screen ---------- */
+  #landing {
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px; text-align: center; position: relative; overflow: hidden;
+  }
+  #landing .logo { width: 210px; margin-bottom: 10px; }
+  #landing .welcome { color: var(--sub); font-size: 14px; margin: 0 0 28px; }
+  .lang-list { display: grid; gap: 12px; width: 100%; max-width: 320px; }
+  .lang-btn {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 16px 20px; border: 2px solid var(--ink); border-radius: 16px;
+    background: #fff; color: var(--ink); font-size: 18px; font-weight: 700; cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+    font-family: inherit;
+  }
+  .lang-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  .lang-btn small { font-weight: 500; color: var(--sub); font-size: 13px; }
+  .deco { position: absolute; pointer-events: none; opacity: .95; }
+
+  /* ---------- Menu screen ---------- */
+  #menu { display: none; padding-bottom: 40px; }
+  body.show-menu #landing { display: none; }
+  body.show-menu #menu { display: block; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 253, 249, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .topbar .mini-logo { height: 36px; width: auto; cursor: pointer; }
+  .switch { display: flex; gap: 4px; }
+  .switch button {
+    border: 1.5px solid var(--ink); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .switch button.on { background: var(--ink); color: #fff; }
+
+  .notice {
+    margin: 20px 0 8px; padding: 16px 16px 14px; border-radius: 14px;
+    background: #fff; border: 1.5px dashed #d9c9b8; font-size: 14px;
+  }
+  .notice .must { font-weight: 800; margin: 0 0 6px; }
+  .notice .must::before { content: "★ "; color: var(--star); }
+  .notice p { margin: 0 0 6px; }
+  .notice .perks { color: var(--pink); margin: 0; font-size: 13px; }
+
+  .tabs {
+    display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: none; border: 0; color: var(--ink); font-size: 13px; font-weight: 700; font-family: inherit;
+    padding: 7px 14px; border-radius: 999px; background: #f3efe9; cursor: pointer;
+  }
+
+  section.cat { margin-top: 30px; scroll-margin-top: 66px; position: relative; }
+  .cat-head { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 8px; }
+  .cat-head img { height: 46px; width: auto; }
+  .cat-head span { font-size: 14px; color: var(--sub); font-weight: 700; padding-bottom: 6px; }
+  .cat-deco { position: absolute; right: 0; top: -4px; height: 54px; width: auto; max-width: 70px; object-fit: contain; opacity: .95; }
+
+  .item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .item:last-child { border-bottom: 0; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .name { font-size: 16.5px; font-weight: 800; }
+  .price { font-size: 16px; font-weight: 800; white-space: nowrap; }
+  .price::before { content: "₩"; font-size: 12px; margin-right: 1px; font-weight: 700; }
+  .ko { font-size: 12.5px; color: #9a9a9a; margin-top: 1px; }
+  .desc { font-size: 13.5px; color: var(--sub); margin-top: 5px; }
+  .note { font-size: 12.5px; color: var(--ink); margin-top: 6px; background: #f6f2ec; display: inline-block; padding: 3px 8px; border-radius: 6px; }
+  .star { color: var(--star); margin-right: 3px; }
+  .new {
+    display: inline-block; vertical-align: 2px; margin-left: 6px;
+    font-size: 10px; font-weight: 800; letter-spacing: .5px; color: #fff; background: var(--star);
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  .legend { font-size: 12px; color: var(--sub); margin-top: 14px; }
+  .legend .star { margin-right: 2px; }
+
+  .review {
+    margin-top: 34px; padding: 18px 16px; border-radius: 14px; text-align: center;
+    background: #fff4f7; color: var(--ink); font-size: 14px;
+  }
+  .review .ig { font-weight: 800; color: var(--pink); display: block; margin-bottom: 6px; font-size: 15px; }
+  .review .deco-in { width: 56px; margin: 0 auto 8px; }
+  footer { text-align: center; font-size: 11.5px; color: #aaa; margin-top: 22px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Language select ===== -->
+<div id="landing">
+  <img class="deco" src="img/tomato.png" alt="" style="width:92px; left:-18px; top:9%;">
+  <img class="deco" src="img/spoonfork.png" alt="" style="width:84px; right:-6px; top:6%;">
+  <img class="deco" src="img/cheese.png" alt="" style="width:88px; left:-10px; bottom:8%;">
+  <img class="deco" src="img/icecream.png" alt="" style="width:78px; right:-4px; bottom:10%;">
+
+  <img class="logo" src="img/logo.png" alt="kipo Menu">
+  <p class="welcome">Select your language · 选择语言 · 言語を選択</p>
+  <div class="lang-list">
+    <button class="lang-btn" data-lang="en">English <small>EN</small></button>
+    <button class="lang-btn" data-lang="zh">中文 <small>简体</small></button>
+    <button class="lang-btn" data-lang="ja">日本語 <small>JP</small></button>
+    <button class="lang-btn" data-lang="ko">한국어 <small>KR</small></button>
+  </div>
+</div>
+
+<!-- ===== Menu ===== -->
+<div id="menu">
+  <div class="topbar">
+    <div class="wrap">
+      <img class="mini-logo" src="img/logo.png" alt="kipo Menu" id="homeBtn">
+      <div class="switch" id="switch"></div>
+    </div>
+  </div>
+  <div class="wrap" id="content"></div>
+</div>
+
+<script>
+/* ============================================================
+   메뉴 데이터 — 가격/메뉴 수정은 여기만 고치면 됩니다.
+   (기준: 261124_기포_메뉴판_최종.ai 1페이지)
+   star: 원본 메뉴판의 ★ 표시 / isNew: 원본의 New 표시
+   ============================================================ */
+const MENU = [
+  {
+    id: "dish", headImg: "img/h_dish.png", deco: "img/tomato.png",
+    title: { en: "Main Dishes", zh: "主菜", ja: "メイン料理", ko: "요리" },
+    items: [
+      { price: "37,800", star: true,
+        ko: "kipo 한우 채끝 스테이크",
+        name: { en: "kipo Hanwoo Striploin Steak", zh: "kipo 韩牛西冷牛排", ja: "kipo 韓牛サーロインステーキ" },
+        desc: {
+          ko: "채끝과 폭신한 메쉬포테이토가 어우러진 풍미가득한 캐주얼 스테이크",
+          en: "A flavorful casual steak — Korean Hanwoo striploin with fluffy mashed potatoes.",
+          zh: "韩牛西冷搭配松软土豆泥，风味浓郁的休闲牛排。",
+          ja: "韓牛サーロインとふわふわのマッシュポテトを合わせた、旨みたっぷりのカジュアルステーキ。" } },
+      { price: "27,400", star: true,
+        ko: "특제 항정살 조림 & 알배추 구이",
+        name: { en: "Braised Pork Jowl & Grilled Napa Cabbage", zh: "特制酱焖猪颈肉配烤娃娃菜", ja: "特製豚トロ煮込み＆白菜のグリル" },
+        desc: {
+          ko: "특제 된장 양념으로 항정살을 조리고 신선한 알배추를 바삭하게 구워 함께 먹는 요리",
+          en: "Pork jowl braised in our special doenjang (Korean soybean paste) sauce, served with crisp-grilled baby napa cabbage.",
+          zh: "以特制韩式大酱焖煮猪颈肉，搭配烤至香脆的新鲜娃娃菜。",
+          ja: "特製テンジャン（韓国味噌）だれで豚トロを煮込み、香ばしく焼いた新鮮な白菜と一緒に。" } },
+      { price: "27,800", isNew: true,
+        ko: "타이거 쉬림프 구이와 로메스코소스",
+        name: { en: "Grilled Tiger Prawns with Romesco Sauce", zh: "烤虎虾配罗曼斯科酱", ja: "タイガーシュリンプのグリル ロメスコソース" },
+        desc: {
+          ko: "커다란 타이거 새우를 갈릭버터 소스에 구워 지중해식 로메스코 소스와 곁들인 요리",
+          en: "Large tiger prawns grilled in garlic butter, served with Mediterranean romesco sauce.",
+          zh: "大虎虾以蒜香黄油烤制，佐地中海风味罗曼斯科酱。",
+          ja: "大きなタイガーシュリンプをガーリックバターで焼き、地中海風ロメスコソースを添えて。" } },
+      { price: "24,600", star: true,
+        ko: "바지락 스튜",
+        name: { en: "Clam Stew", zh: "白葡萄酒蛤蜊炖锅", ja: "アサリのシチュー" },
+        desc: {
+          ko: "싱싱한 바지락과 마늘&샬롯 꼰낄리에 파스타를 넣고 화이트와인으로 졸인 스튜",
+          en: "Fresh clams, garlic, shallots and conchiglie pasta simmered in white wine.",
+          zh: "新鲜蛤蜊、大蒜、红葱头与贝壳意面，以白葡萄酒慢炖而成。",
+          ja: "新鮮なアサリ、ニンニク、エシャロット、コンキリエ（貝殻パスタ）を白ワインで煮込みました。" } },
+      { price: "23,800", isNew: true,
+        ko: "단새우 카르파쵸",
+        name: { en: "Sweet Shrimp Carpaccio", zh: "甜虾薄切", ja: "甘エビのカルパッチョ" },
+        desc: {
+          ko: "탱글 단새우 레몬 생크림소스 신선한 올리브유",
+          en: "Plump sweet shrimp with lemon cream sauce and fresh olive oil.",
+          zh: "Q弹甜虾，搭配柠檬奶油酱与新鲜橄榄油。",
+          ja: "ぷりぷりの甘エビに、レモンクリームソースとフレッシュなオリーブオイル。" } },
+      { price: "18,800", isNew: true,
+        ko: "포근한 양송이 스프",
+        name: { en: "Cozy Mushroom Soup", zh: "暖心蘑菇浓汤", ja: "ほっこりマッシュルームスープ" },
+        desc: {
+          ko: "양송이를 듬뿍 볶아 곱게 갈아 진하고 부드럽게 끓인 크림 스프와 바게트",
+          en: "Plenty of sautéed mushrooms blended into a rich, velvety cream soup. Served with baguette.",
+          zh: "大量炒香的蘑菇细细打碎，熬成浓郁顺滑的奶油浓汤，配法棍面包。",
+          ja: "たっぷり炒めたマッシュルームをなめらかに仕上げた濃厚クリームスープ。バゲット付き。" },
+        note: { ko: "바게트 추가 3ps 3,000원", en: "Extra baguette (3 pcs) ₩3,000", zh: "加点法棍（3片）₩3,000", ja: "バゲット追加（3枚）₩3,000" } },
+    ]
+  },
+  {
+    id: "side", headImg: "img/h_side.png", deco: "img/apple.png",
+    title: { en: "Sides", zh: "小食", ja: "サイド", ko: "사이드" },
+    items: [
+      { price: "20,800", star: true,
+        ko: "kipo 계절 별 시그니처 샐러드",
+        name: { en: "kipo Seasonal Signature Salad", zh: "kipo 季节招牌沙拉", ja: "kipo 季節のシグネチャーサラダ" },
+        desc: {
+          ko: "신선한 야채와 계절 과일에 특색있는 드레싱을 더하고 부라타 치즈를 곁들인 샐러드",
+          en: "Fresh greens and seasonal fruit with our signature dressing, topped with burrata cheese.",
+          zh: "新鲜蔬菜与时令水果，淋上特色酱汁，搭配布拉塔奶酪。",
+          ja: "新鮮な野菜と季節のフルーツに個性的なドレッシング、ブッラータチーズを添えて。" } },
+      { price: "17,800",
+        ko: "치즈 플레이트와 하몽",
+        name: { en: "Cheese Plate & Jamón", zh: "奶酪拼盘配西班牙火腿", ja: "チーズプレートとハモン" },
+        desc: {
+          ko: "다양한 치즈 플레이트와 하몽 그리고 무화과잼",
+          en: "Assorted cheeses with jamón and fig jam.",
+          zh: "多种奶酪拼盘、西班牙火腿与无花果酱。",
+          ja: "数種類のチーズ、ハモン、いちじくジャム。" } },
+      { price: "16,500", star: true,
+        ko: "삼선 핫 짜파게티",
+        name: { en: "Spicy Seafood Chapagetti", zh: "三鲜香辣炸酱面", ja: "海鮮ピリ辛チャパゲティ" },
+        desc: {
+          ko: "오징어, 가리비를 넣어 해산물과 짜파게티를 고추기름으로 함께 볶은 요리",
+          en: "Korean black-bean noodles (Chapagetti) stir-fried with squid, scallops and chili oil.",
+          zh: "鱿鱼、扇贝等海鲜与韩式炸酱面（Chapagetti）以辣椒油一同翻炒。",
+          ja: "イカやホタテなどの海鮮と、チャパゲティ（韓国式ジャージャー麺）をラー油で炒めた一品。" } },
+      { price: "8,800",
+        ko: "프렌치 프라이",
+        name: { en: "French Fries", zh: "炸薯条", ja: "フライドポテト" },
+        desc: {
+          ko: "바삭하게 튀긴 짭쪼름한 감자튀김에 트러플향과 치즈도 함께",
+          en: "Crispy, salty fries finished with truffle aroma and cheese.",
+          zh: "香脆咸香的薯条，带有松露香气与奶酪。",
+          ja: "カリッと揚げた塩味のポテトに、トリュフの香りとチーズを添えて。" } },
+      { price: "8,500", star: true,
+        ko: "파파파 떡볶이",
+        name: { en: "\"Pa-Pa-Pa\" Tteokbokki", zh: "葱葱葱辣炒年糕", ja: "パパパ・トッポッキ" },
+        desc: {
+          ko: "엄마에게 전수받은 양념장에 파기름 듬뿍낸 kipo 특제 떡볶이",
+          en: "kipo's special spicy rice cakes, made with Mom's secret sauce and plenty of green-onion oil. (\"Pa\" means green onion in Korean!)",
+          zh: "采用妈妈亲传的酱料，加入大量葱油的 kipo 特制辣炒年糕。（韩语“Pa”就是葱）",
+          ja: "母から受け継いだ秘伝のタレに、ネギ油をたっぷり効かせた kipo 特製トッポッキ。（韓国語で「パ」はネギ）" } },
+      { price: "8,800", star: true,
+        ko: "맵맵맵 육개장 사발면",
+        name: { en: "Extra-Spicy Yukgaejang Cup Noodles", zh: "辣辣辣 辣牛肉汤杯面", ja: "辛辛辛 ユッケジャン・カップ麺" },
+        desc: {
+          ko: "경상도식 매콤한 수제 다대기를 첨가하여 칼칼하게 해장되는 육개장 사발면",
+          en: "Spicy beef-soup cup noodles kicked up with our homemade Gyeongsang-style chili paste. A great hangover cure!",
+          zh: "加入庆尚道风味手工辣酱，香辣爽口，非常适合解酒。",
+          ja: "慶尚道風の自家製ダデギ（辛味だれ）を加えた、ピリッと辛くて酔い覚ましにぴったりのカップ麺。" } },
+    ]
+  },
+  {
+    id: "pasta", headImg: "img/h_pasta.png", deco: "img/bacon.png",
+    title: { en: "Pasta", zh: "意面", ja: "パスタ", ko: "파스타" },
+    items: [
+      { price: "19,600", star: true,
+        ko: "트러플 크림 뇨끼",
+        name: { en: "Truffle Cream Gnocchi", zh: "松露奶油土豆团子", ja: "トリュフクリームニョッキ" },
+        desc: {
+          ko: "쫀득한 감자뇨끼와 녹진한 크림소스 그리고 트러플+++",
+          en: "Chewy potato gnocchi in a rich cream sauce — with lots of truffle.",
+          zh: "软糯的土豆团子配浓郁奶油酱，满满松露香。",
+          ja: "もちもちのポテトニョッキに濃厚なクリームソース、そしてトリュフをたっぷり。" } },
+      { price: "18,800", star: true,
+        ko: "스파이시 쉬림프 오일 파스타",
+        name: { en: "Spicy Shrimp Oil Pasta", zh: "香辣鲜虾橄榄油意面", ja: "スパイシーシュリンプのオイルパスタ" },
+        desc: {
+          ko: "통통한 새우와 마늘 청경채가 들어간 매콤한 오일 파스타",
+          en: "Spicy olive-oil pasta with plump shrimp, garlic and bok choy.",
+          zh: "饱满鲜虾、大蒜与青江菜的香辣橄榄油意面。",
+          ja: "ぷりぷりのエビ、ニンニク、チンゲン菜が入ったピリ辛オイルパスタ。" } },
+      { price: "18,700", star: true,
+        ko: "깻잎 들기름 냉파스타",
+        name: { en: "Cold Perilla Oil Pasta", zh: "紫苏叶紫苏油冷意面", ja: "エゴマの葉とエゴマ油の冷製パスタ" },
+        desc: {
+          ko: "깻잎페스토 를 듬뿍 비벼 수제 베이컨과 함께 먹는 들기름 냉파스타",
+          en: "Chilled pasta tossed with plenty of perilla-leaf pesto and perilla oil, served with house-made bacon.",
+          zh: "拌入大量紫苏叶青酱的紫苏油冷意面，搭配自制培根。",
+          ja: "エゴマの葉のペーストをたっぷり和えたエゴマ油の冷製パスタ。自家製ベーコンと一緒に。" } },
+      { price: "20,400", star: true,
+        ko: "관찰레 까르보나라",
+        name: { en: "Guanciale Carbonara", zh: "意式风干猪颊肉卡博纳拉", ja: "グアンチャーレのカルボナーラ" },
+        desc: {
+          ko: "관찰레와 계란노른자와 치즈만을 이용하여 만든 이탈리아 전통 까르보나라",
+          en: "Traditional Italian carbonara made only with guanciale, egg yolk and cheese.",
+          zh: "仅以意式风干猪颊肉、蛋黄和奶酪制作的传统意大利卡博纳拉。",
+          ja: "グアンチャーレ、卵黄、チーズだけで作るイタリア伝統のカルボナーラ。" } },
+    ]
+  },
+  {
+    id: "dessert", headImg: "img/h_dessert.png", deco: "img/icecream.png",
+    title: { en: "Desserts", zh: "甜点", ja: "デザート", ko: "디저트" },
+    items: [
+      { price: "14,500", star: true,
+        ko: "프렌치 토스트",
+        name: { en: "French Toast", zh: "法式吐司", ja: "フレンチトースト" },
+        desc: {
+          ko: "브리오슈 식빵에 달콤한 계란물을 입혀 숙성하여 구워낸 토스트",
+          en: "Brioche soaked in sweet egg custard, rested, then pan-baked.",
+          zh: "布里欧修面包浸透香甜蛋液，静置熟成后煎烤而成。",
+          ja: "ブリオッシュに甘い卵液をしみ込ませ、じっくり寝かせてから焼き上げたトースト。" } },
+      { price: "5,500", star: true,
+        ko: "고고한 아이스크림",
+        name: { en: "Perilla Oil Vanilla Ice Cream", zh: "紫苏油香草冰淇淋", ja: "エゴマ油のバニラアイス" },
+        desc: {
+          ko: "고소한 바닐라 아이스크림 고소한 들기름의 이색조화",
+          en: "Creamy vanilla ice cream with nutty perilla oil — an unexpected, delicious pairing.",
+          zh: "香浓香草冰淇淋与醇香紫苏油的奇妙搭配。",
+          ja: "香ばしいバニラアイスとエゴマ油の意外なハーモニー。" } },
+    ]
+  }
+];
+
+/* 화면 문구 */
+const UI = {
+  en: {
+    must: "One bottle per table, or one drink per person, is required.",
+    cover: "A cover charge of ₩5,500 per person applies, which includes:",
+    perks: "Welcome fruit drink · Outside & delivery food allowed · Fresh glasses when you change wines, and more",
+    legend: "Recommended",
+    newLabel: "NEW",
+    review: "Tag us on Instagram or leave a Naver / Google receipt review, and we'll treat you to a perilla-oil ice cream!",
+    prices: "All prices are in Korean won (₩).",
+  },
+  zh: {
+    must: "每桌须点一瓶酒，或每人至少点一杯酒水。",
+    cover: "本店以合理价格提供以下服务，每位收取餐位费 ₩5,500：",
+    perks: "欢迎水果饮品 · 可自带外食及外卖 · 更换葡萄酒时免费换杯 等",
+    legend: "推荐",
+    newLabel: "新品",
+    review: "在 Instagram 标记我们，或在 Naver / Google 留下消费评价，即可获赠紫苏油冰淇淋一份！",
+    prices: "价格单位为韩元（₩）。",
+  },
+  ja: {
+    must: "ボトル1本、またはお一人様1ドリンクのご注文をお願いしております。",
+    cover: "お手頃な価格で以下のサービスをご提供するため、お一人様 ₩5,500 のカバーチャージを頂戴しております。",
+    perks: "ウェルカムフルーツドリンク · 持ち込み・デリバリー料理OK · ワイン変更時のグラス交換 など",
+    legend: "おすすめ",
+    newLabel: "NEW",
+    review: "Instagramでタグ付け、またはNaver・Googleでレシートレビューを投稿いただくと、エゴマ油アイスクリームをプレゼント！",
+    prices: "価格は韓国ウォン（₩）表示です。",
+  },
+  ko: {
+    must: "1Bottle or 1인 1주류 주문 필수",
+    cover: "kipo는 합리적인 가격과 아래의 각종 서비스를 제공하여 인당 커버차지 5,500원이 부과 됩니다.",
+    perks: "과일웰컴 드링크 제공 / 외부음식&배달음식 허용 / 와인변경에 따른 잔교체 등",
+    legend: "추천",
+    newLabel: "New",
+    review: "인스타그램 태그 혹은 네이버&구글 영수증 리뷰를 해주시면 들기름 아이스크림을 드려요",
+    prices: "",
+  },
+};
+
+const LANGS = [["en", "EN"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(lang) {
+  const t = UI[lang];
+  const html = [];
+  html.push(`<div class="notice">
+      <p class="must">${esc(t.must)}</p>
+      <p>${esc(t.cover)}</p>
+      <p class="perks">${esc(t.perks)}</p>
+    </div>`);
+  html.push(`<nav class="tabs">${MENU.map(c => `<button type="button" data-jump="${c.id}">${esc(c.title[lang])}</button>`).join("")}</nav>`);
+
+  for (const c of MENU) {
+    html.push(`<section class="cat" id="${c.id}">
+      <img class="cat-deco" src="${c.deco}" alt="">
+      <div class="cat-head"><img src="${c.headImg}" alt="${esc(c.title.en)}">${lang === "en" ? "" : `<span>${esc(c.title[lang])}</span>`}</div>`);
+    for (const it of c.items) {
+      const name = lang === "ko" ? it.ko : it.name[lang];
+      html.push(`<div class="item">
+        <div class="row">
+          <div class="name">${it.star ? '<span class="star">★</span>' : ""}${esc(name)}${it.isNew ? `<span class="new">${esc(t.newLabel)}</span>` : ""}</div>
+          <div class="price">${esc(it.price)}</div>
+        </div>
+        ${lang === "ko" ? "" : `<div class="ko">${esc(it.ko)}</div>`}
+        <div class="desc">${esc(it.desc[lang])}</div>
+        ${it.note ? `<div class="note">${esc(it.note[lang])}</div>` : ""}
+      </div>`);
+    }
+    html.push(`</section>`);
+  }
+
+  html.push(`<p class="legend"><span class="star">★</span>${esc(t.legend)}${t.prices ? " &nbsp;·&nbsp; " + esc(t.prices) : ""}</p>`);
+  html.push(`<div class="review">
+      <img class="deco-in" src="img/icecream.png" alt="">
+      <span class="ig">@kipo_sinsa</span>
+      ${esc(t.review)}
+    </div>
+    <footer>kipo sinsa</footer>`);
+
+  document.getElementById("content").innerHTML = html.join("");
+  document.getElementById("switch").innerHTML = LANGS.map(([k, label]) =>
+    `<button data-lang="${k}" class="${k === lang ? "on" : ""}">${label}</button>`).join("");
+  document.documentElement.lang = { en: "en", zh: "zh-CN", ja: "ja", ko: "ko" }[lang];
+  document.body.classList.add("show-menu");
+}
+
+/* 주소 끝 #en / #zh / #ja / #ko 로 언어를 기억 (뒤로가기 지원, 언어별 링크 가능) */
+function show() {
+  const l = location.hash.slice(1);
+  if (UI[l]) render(l);
+  else document.body.classList.remove("show-menu");
+  window.scrollTo(0, 0);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-lang]");
+  if (b) {
+    if (location.hash === "#" + b.dataset.lang) show();
+    else location.hash = b.dataset.lang;
+    return;
+  }
+  const j = e.target.closest("[data-jump]");
+  if (j) { document.getElementById(j.dataset.jump).scrollIntoView({ behavior: "smooth" }); return; }
+  if (e.target.id === "homeBtn") location.hash = "";
+});
+window.addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>
