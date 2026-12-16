@@ -141,6 +141,21 @@
   .multi em { font-style: normal; color: var(--sub); }
   .multi .price { font-size: 15px; }
 
+  /* 크리스마스 시즌 탭 (12/24~25 에만 표시) */
+  .mode.three { grid-template-columns: 1fr 1fr 1.25fr; }
+  .mode.three button { font-size: 15px; }
+  .mode button.xmas.on { background: #b3263e; }
+  .notice.xmas { border-color: #c8505f; background: #fff8f6; }
+  .xmas-banner { text-align: center; margin-top: 22px; }
+  .xmas-banner .script { font-family: "Segoe Script", "Brush Script MT", "Apple Chancery", cursive; color: #3f9a54; font-size: 24px; font-weight: 700; }
+  .xmas-banner .big { font-size: 48px; font-weight: 900; letter-spacing: 2px; line-height: 1.05; color: #e8b5ca; text-shadow: 3px 3px 0 #7a1f4b; }
+  .xhead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; color: var(--c); }
+  .xhead h2 { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.1; }
+  .xhead::after { content: ""; order: 3; flex: 1; height: 2px; background: var(--c); }
+  .xhead span { order: 2; font-size: 13px; font-weight: 700; color: var(--sub); }
+  .tag { display: inline-block; margin-right: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; vertical-align: 2px; background: var(--c, #e0457b); }
+  .review.xmas { background: #fdeceb; }
+
   .legend { font-size: 12px; color: var(--sub); margin-top: 14px; }
   .legend .star { margin-right: 2px; }
 
@@ -486,6 +501,89 @@ const EXTRAS = [
     ] },
 ];
 
+/* ============================================================
+   크리스마스 메뉴 (기포 크리스마스_26년_ver3)
+   - 12/24~25일(한국 시간)에만 "크리스마스" 탭이 나타납니다. xmasActive() 참고.
+   - 와인은 위 WINES 에 있는 한글 이름(ko)으로 가져옵니다 → 이름/원산지/번역이 자동 반영.
+     (와인 가격을 바꾸면 크리스마스 메뉴에도 같이 반영됩니다)
+   - 요리/기타는 아래에서 직접 수정합니다.
+   ============================================================ */
+const XMAS_FOOD = [
+  { tag: "main", price: "47,000", ko: "한우 살치살 스테이크",
+    name: { en: "Hanwoo Chuck Flap Steak", zh: "韩牛肩胛牛排", ja: "韓牛ザブトンステーキ" },
+    desc: { ko: "살치살을 겉바속촉으로 구워내고 부드럽고 쫀득한 매쉬포테이토의 콜라보",
+      en: "Crisp-seared, juicy Hanwoo chuck flap steak paired with soft, creamy mashed potatoes.",
+      zh: "外焦里嫩的韩牛肩胛牛排，搭配绵软顺滑的土豆泥。",
+      ja: "外はこんがり中はジューシーに焼き上げた韓牛ザブトンに、なめらかなマッシュポテトを添えて。" } },
+  { tag: "main", price: "34,000", ko: "프렌치 향정수육",
+    name: { en: "French-style Herb Pork Suyuk", zh: "法式香草水煮猪肉", ja: "フレンチ風ハーブ茹で豚" },
+    desc: { ko: "허브 향으로 부드럽게 삶아 비스트로 감성으로 내는 촉촉한 향정 수육",
+      en: "Tender, moist pork boiled with fragrant herbs and served bistro-style.",
+      zh: "以香草慢煮至软嫩多汁的猪肉，以小酒馆风格呈上。",
+      ja: "ハーブの香りでやわらかく茹でた、しっとり豚肉をビストロ風に。" } },
+  { tag: "main", price: "33,000", ko: "메리 레드 쉬림프 & 비스크",
+    name: { en: "Merry Red Shrimp & Bisque", zh: "圣诞红虾浓汤", ja: "メリー赤エビ＆ビスク" },
+    desc: { ko: "메리 크리스마스! 홍새우를 버터로 구워 찐하게 우려낸 비스크 토마토 소스",
+      en: "Merry Christmas! Butter-seared red shrimp in a rich bisque tomato sauce.",
+      zh: "圣诞快乐！黄油煎红虾，配浓郁虾汤番茄酱。",
+      ja: "メリークリスマス！バターで焼いた赤エビを、濃厚なビスクトマトソースで。" } },
+  { tag: "pasta", price: "26,000", ko: "가리비 관자 오일 파스타",
+    name: { en: "Scallop Aglio e Olio Pasta", zh: "扇贝干贝橄榄油意面", ja: "帆立のオイルパスタ" },
+    desc: { ko: "탱글한 가리비 관자를 노릇하게 구워 올린 바다향 가득 오일 파스타",
+      en: "Oil pasta topped with golden-seared, plump scallops, full of the scent of the sea.",
+      zh: "弹嫩的扇贝干贝煎至金黄，海味十足的橄榄油意面。",
+      ja: "プリッとした帆立をこんがり焼いてのせた、海の香り豊かなオイルパスタ。" } },
+  { tag: "pasta", price: "28,000", ko: "생 트러플 뇨끼",
+    name: { en: "Fresh Truffle Gnocchi", zh: "鲜松露意式土豆团子", ja: "生トリュフのニョッキ" },
+    desc: { ko: "쫀득한 뇨끼 위에 생트러플을 아낌없이 갈아 올린 향긋한 한 접시",
+      en: "Chewy gnocchi generously topped with freshly shaved truffle.",
+      zh: "软糯的土豆团子上满满刨上新鲜松露，香气四溢。",
+      ja: "もちもちのニョッキに生トリュフをたっぷりかけた、香り高い一皿。" } },
+  { tag: "side", price: "22,000", ko: "딸기 샐러드",
+    name: { en: "Strawberry Salad", zh: "草莓沙拉", ja: "いちごのサラダ" },
+    desc: { ko: "제철 딸기와 신선한 채소를 상큼한 드레싱에 버무려 하몽과 부리타 치즈까지",
+      en: "Seasonal strawberries and fresh greens in a zesty dressing, topped with jamón and burrata.",
+      zh: "时令草莓与新鲜蔬菜拌清爽酱汁，再配火腿与布拉塔奶酪。",
+      ja: "旬のいちごと新鮮な野菜をさわやかなドレッシングで和え、ハモンとブッラータチーズをのせて。" } },
+];
+const XMAS_TAGS = { main: "#e0457b", pasta: "#e08a3c", side: "#3f9a54" };
+
+const WINE_BY_KO = Object.fromEntries(WINES.flatMap(c => c.items).map(w => [w.ko, w]));
+const XMAS_WINES = {
+  champagne: ["모엣 샹동", "뵈브 클리코", "파이퍼 하이직 에센셜", "루이나 블랑드 블랑", "볼랭저 스페셜 꿔베 브리", "돔 페리뇽 2013"],
+  white: ["뮤직베이", "갈리시앙", "도멘 알리망 로그네", "레 쉐 생트 앙투완 리슬링", "쁘띠 샤블리", "아프리 샤도네이"],
+  sparkling: ["스프링 시드 집시", "캬바레 까바", "클레레뜨 드 디", "코스타딜라 330slm"],
+  red: ["후안길 실버", "베니텐데 끼안티 슈페리오레", "몰리두커 더 복서", "까브 드 비세"],
+  natural: ["에소테리코", "알즈", "나랑하", "마크 크레덴바이스 륀 아부아"],
+};
+const XMAS_ETC = [
+  { ko: "콜라/사이다", price: "4,000", name: { en: "Coke / Sprite (cider)", zh: "可乐 / 雪碧", ja: "コーラ / サイダー" } },
+  { ko: "콜키지", price: "60,000", name: { en: "Corkage", zh: "开瓶费", ja: "持ち込み料（コルケージ）" } },
+  { ko: "논알콜와인", price: "65,000", sub: { ko: "Red, White 1가지 선택", en: "Choose Red or White", zh: "红 / 白 任选一种", ja: "赤・白から1つ" },
+    name: { en: "Non-Alcoholic Wine", zh: "无醇葡萄酒", ja: "ノンアルコールワイン" } },
+];
+// 카테고리 순서 = PDF 순서 (c: 제목 색)
+const XMAS_CATS = [
+  { id: "x-food", c: "#d1356f", title: { en: "Food", zh: "餐食", ja: "料理", ko: "Food" } },
+  { id: "x-champagne", c: "#d98a3a", w: "champagne", title: { en: "Champagne", zh: "香槟", ja: "シャンパーニュ", ko: "Champagne" } },
+  { id: "x-white", c: "#4a9db5", w: "white", title: { en: "White", zh: "白葡萄酒", ja: "白ワイン", ko: "White" } },
+  { id: "x-sparkling", c: "#3f9a54", w: "sparkling", title: { en: "Sparkling", zh: "起泡酒", ja: "スパークリング", ko: "Sparkling" } },
+  { id: "x-red", c: "#c63a3a", w: "red", title: { en: "Red", zh: "红葡萄酒", ja: "赤ワイン", ko: "Red" } },
+  { id: "x-natural", c: "#7a4b9a", w: "natural", title: { en: "Natural", zh: "自然酒", ja: "ナチュラルワイン", ko: "Natural" } },
+  { id: "x-etc", c: "#333", title: { en: "Etc", zh: "其他", ja: "その他", ko: "Etc" } },
+];
+
+/* 크리스마스 탭 표시 기간: 매년 12/24 00:00 ~ 12/25 23:59 (한국 시간 기준, 접속자 폰의 시간대와 무관)
+   테스트용: 주소 뒤에 ?xmas=1 (강제 표시) / ?xmas=0 (강제 숨김) */
+function xmasActive() {
+  const q = new URLSearchParams(location.search).get("xmas");
+  if (q === "1") return true;
+  if (q === "0") return false;
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric" }).formatToParts(new Date());
+  const get = t => Number(parts.find(p => p.type === t).value);
+  return get("month") === 12 && (get("day") === 24 || get("day") === 25);
+}
+
 /* ---------- 번역 사전: 한글 → [영어, 중국어, 일본어] ---------- */
 const GRAPE = {
   "피노누아": ["Pinot Noir", "黑皮诺", "ピノ・ノワール"],
@@ -587,6 +685,9 @@ const UI = {
     natural: "Natural wine",
     bottle: "Bottle", shot: "Shot",
     corkWine: "Wine", corkOther: "Whisky / sake / other",
+    xmasTab: "🎄 Christmas",
+    xmasMust: "Kipo's Christmas season special menu :) A bottle order is required.",
+    xmasGreet: "Merry Christmas! Wishing you a warm, sparkling evening at kipo.",
   },
   zh: {
     must: "每桌须点一瓶酒，或每人至少点一杯酒水。",
@@ -601,6 +702,9 @@ const UI = {
     natural: "自然酒",
     bottle: "整瓶", shot: "单杯",
     corkWine: "葡萄酒", corkOther: "威士忌 / 清酒 / 其他",
+    xmasTab: "🎄 圣诞",
+    xmasMust: "Kipo 圣诞季限定菜单 :) 须点整瓶酒。",
+    xmasGreet: "圣诞快乐！祝您在 kipo 度过温暖而闪耀的夜晚。",
   },
   ja: {
     must: "ボトル1本、またはお一人様1ドリンクのご注文をお願いしております。",
@@ -615,6 +719,9 @@ const UI = {
     natural: "ナチュラルワイン",
     bottle: "ボトル", shot: "ショット",
     corkWine: "ワイン", corkOther: "ウイスキー・日本酒・その他",
+    xmasTab: "🎄 クリスマス",
+    xmasMust: "Kipoのクリスマスシーズン限定メニューです :) ボトルでのご注文が必須です。",
+    xmasGreet: "メリークリスマス！kipoで温かく輝く夜をお過ごしください。",
   },
   ko: {
     must: "1Bottle or 1인 1주류 주문 필수",
@@ -629,12 +736,15 @@ const UI = {
     natural: "내추럴 와인",
     bottle: "병", shot: "잔",
     corkWine: "와인", corkOther: "위스키/사케/기타",
+    xmasTab: "🎄 크리스마스",
+    xmasMust: "Kipo의 크리스마스 시즌 전용 메뉴 입니다 :) *바틀 주문 필수 입니다.",
+    xmasGreet: "메리 크리스마스! 기포에서 따뜻하고 반짝이는 밤 보내세요.",
   },
 };
 
 const LANGS = [["en", "EN"], ["zh", "中文"], ["ja", "日本語"], ["ko", "한국어"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let view = "food";   // "food" | "drinks"
+let view = "food";   // "food" | "drinks" | "xmas" (크리스마스 기간엔 render()가 자동으로 "xmas"로 고정)
 
 function catHead(c, lang) {
   return `${c.deco ? `<img class="cat-deco" src="${c.deco}" alt="">` : ""}
@@ -706,25 +816,71 @@ function drinksHTML(lang, t) {
   return html.join("");
 }
 
+function xmasHTML(lang, t) {
+  const html = [`<div class="xmas-banner"><div class="script">Merry Christmas</div><div class="big">MENU</div></div>`];
+  const head = c => `<div class="xhead" style="--c:${c.c}"><h2>${esc(c.title.en)}</h2>${lang === "en" || lang === "ko" ? "" : `<span>${esc(c.title[lang])}</span>`}</div>`;
+  for (const c of XMAS_CATS) {
+    html.push(`<section class="cat" id="${c.id}">${head(c)}`);
+    if (c.id === "x-food") {
+      for (const it of XMAS_FOOD) {
+        const name = lang === "ko" ? it.ko : it.name[lang];
+        html.push(`<div class="item">
+          <div class="row"><div class="name"><span class="tag" style="--c:${XMAS_TAGS[it.tag]}">${it.tag}</span>${esc(name)}</div><div class="price">${esc(it.price)}</div></div>
+          ${lang === "ko" ? "" : `<div class="ko">${esc(it.ko)}</div>`}
+          <div class="desc">${esc(it.desc[lang])}</div>
+        </div>`);
+      }
+    } else if (c.id === "x-etc") {
+      for (const it of XMAS_ETC) {
+        const name = lang === "ko" ? it.ko : it.name[lang];
+        html.push(`<div class="item">
+          <div class="row"><div class="name">${esc(name)}</div><div class="price">${esc(it.price)}</div></div>
+          ${lang === "ko" ? "" : `<div class="ko">${esc(it.ko)}</div>`}
+          ${it.sub ? `<div class="ko">${esc(it.sub[lang])}</div>` : ""}
+        </div>`);
+      }
+    } else {
+      for (const ko of XMAS_WINES[c.w]) {
+        const w = WINE_BY_KO[ko];
+        const from = w.from ? tr(COUNTRY, w.from, lang) : "";
+        const nat = w.n ? `<span class="nat" title="${esc(t.natural)}">n</span>` : "";
+        const big = lang === "ko" ? w.ko : w.name;
+        const small = lang === "ko" ? w.name : w.ko;
+        html.push(`<div class="item wine">
+          <div class="row"><div class="name">${esc(big)}${nat}</div><div class="price">${esc(w.price)}</div></div>
+          <div class="ko">${esc(small)}${from ? ` · ${esc(from)}` : ""}</div>
+        </div>`);
+      }
+    }
+    html.push(`</section>`);
+  }
+  html.push(`<p class="legend">${esc(t.wineAll)}${t.prices ? " " + esc(t.prices) : ""}</p>`);
+  return html.join("");
+}
+
 function render(lang) {
   const t = UI[lang];
-  const cats = view === "food" ? MENU : WINES.concat(EXTRAS);
+  const xmasOn = xmasActive();
+  // 크리스마스 기간엔 크리스마스 메뉴만 보이고, 끝나면(12/26 00:00) 자동으로 일반 메뉴로 돌아옴
+  view = xmasOn ? "xmas" : (view === "xmas" ? "food" : view);
+  const isX = view === "xmas";
+  const cats = isX ? XMAS_CATS : view === "food" ? MENU : WINES.concat(EXTRAS);
   const html = [];
-  html.push(`<div class="notice">
-      <p class="must">${esc(t.must)}</p>
+  html.push(`<div class="notice${isX ? " xmas" : ""}">
+      <p class="must">${esc(isX ? t.xmasMust : t.must)}</p>
       <p>${esc(t.cover)}</p>
       <p class="perks">${esc(t.perks)}</p>
     </div>`);
-  html.push(`<div class="mode">
+  if (!xmasOn) html.push(`<div class="mode">
       <button type="button" data-view="food" class="${view === "food" ? "on" : ""}">${esc(t.food)}</button>
       <button type="button" data-view="drinks" class="${view === "drinks" ? "on" : ""}">${esc(t.drinks)}</button>
     </div>`);
   html.push(`<nav class="tabs">${cats.map(c => `<button type="button" data-jump="${c.id}">${esc(c.title[lang])}</button>`).join("")}</nav>`);
-  html.push(view === "food" ? foodHTML(lang, t) : drinksHTML(lang, t));
-  html.push(`<div class="review">
-      <img class="deco-in" src="img/icecream.png" alt="">
+  html.push(isX ? xmasHTML(lang, t) : view === "food" ? foodHTML(lang, t) : drinksHTML(lang, t));
+  html.push(`<div class="review${isX ? " xmas" : ""}">
+      ${isX ? "" : `<img class="deco-in" src="img/icecream.png" alt="">`}
       <span class="ig">@kipo_sinsa</span>
-      ${esc(t.review)}
+      ${esc(isX ? t.xmasGreet : t.review)}
     </div>
     <footer>kipo sinsa</footer>`);
 
