@@ -166,6 +166,15 @@
   .review .ig { font-weight: 800; color: var(--pink); display: block; margin-bottom: 6px; font-size: 15px; }
   .review .deco-in { width: 56px; margin: 0 auto 8px; }
   footer { text-align: center; font-size: 11.5px; color: #aaa; margin-top: 22px; }
+
+  /* ===== 입장 안내 팝업 ===== */
+  #callPop { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(34,34,34,.55); }
+  #callPop.on { display: flex; }
+  #callPop .card { width: 100%; max-width: 340px; padding: 28px 22px 20px; border-radius: 18px; background: #fffdf9; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+  #callPop .bell { font-size: 34px; line-height: 1; margin-bottom: 12px; }
+  #callPop p { margin: 0 0 10px; font-size: 16px; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+  #callPop p.sub { font-size: 13.5px; font-weight: 500; color: var(--sub); }
+  #callPop button { width: 100%; margin-top: 14px; padding: 13px; border: 0; border-radius: 12px; background: var(--pink); color: #fff; font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -196,6 +205,15 @@
     </div>
   </div>
   <div class="wrap" id="content"></div>
+</div>
+
+<!-- ===== 입장 안내 팝업 ===== -->
+<div id="callPop" role="dialog" aria-modal="true">
+  <div class="card">
+    <div class="bell">🔔</div>
+    <div id="callMsg"></div>
+    <button type="button" id="callOk">OK</button>
+  </div>
 </div>
 
 <script>
@@ -918,6 +936,24 @@ document.addEventListener("click", e => {
   if (e.target.id === "homeBtn") location.hash = "";
 });
 window.addEventListener("hashchange", show);
+/* ===== 입장 안내 팝업 ===== */
+const CALL = {
+  ko: ["주문이나 와인 추천을 원하시면<br>직원을 불러주세요.", "확인"],
+  en: ["For orders or wine recommendations,<br>please call our staff.", "OK"],
+  zh: ["如需点餐或葡萄酒推荐，<br>请呼叫工作人员。", "确定"],
+  ja: ["ご注文やワインのおすすめは、<br>スタッフをお呼びください。", "OK"]
+};
+function showCallPop() {
+  const l = location.hash.slice(1);
+  // 언어가 정해진 주소(#ko 등)면 그 언어로, 아니면 4개 국어를 모두 보여줌
+  const langs = CALL[l] ? [l] : ["ko", "en", "zh", "ja"];
+  document.getElementById("callMsg").innerHTML =
+    langs.map((k, i) => `<p class="${i ? "sub" : ""}">${CALL[k][0]}</p>`).join("");
+  document.getElementById("callOk").textContent = CALL[l] ? CALL[l][1] : "OK / 확인";
+  document.getElementById("callPop").classList.add("on");
+}
+document.getElementById("callOk").onclick = () => document.getElementById("callPop").classList.remove("on");
+showCallPop();   // 접속할 때마다 한 번 표시 (닫으면 이번 방문 동안 다시 안 뜸)
 show();
 </script>
 </body>
