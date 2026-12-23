@@ -78,6 +78,9 @@
   .notice .must::before { content: "★ "; color: var(--star); }
   .notice p { margin: 0 0 6px; }
   .notice .perks { color: var(--pink); margin: 0; font-size: 13px; }
+  .notice .event { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #e6d9c8; font-size: 13px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  html[lang="ko"] .notice .event { word-break: keep-all; }
+  .notice .event img { flex: none; width: 34px; height: auto; transform: rotate(-8deg); }
 
   .tabs {
     display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; scrollbar-width: none;
@@ -888,6 +891,7 @@ function render(lang) {
       <p class="must">${esc(isX ? t.xmasMust : t.must)}</p>
       <p>${esc(t.cover)}</p>
       <p class="perks">${esc(t.perks)}</p>
+      ${isX ? "" : `<p class="event"><img src="img/icecream.png" alt=""><span>${esc(t.review)}</span></p>`}
     </div>`);
   if (!xmasOn) html.push(`<div class="mode">
       <button type="button" data-view="food" class="${view === "food" ? "on" : ""}">${esc(t.food)}</button>
@@ -938,17 +942,17 @@ document.addEventListener("click", e => {
 window.addEventListener("hashchange", show);
 /* ===== 입장 안내 팝업 ===== */
 const CALL = {
-  ko: ["주문이나 와인 추천을 원하시면<br>직원을 불러주세요.", "확인"],
-  en: ["For orders or wine recommendations,<br>please call our staff.", "OK"],
-  zh: ["如需点餐或葡萄酒推荐，<br>请呼叫工作人员。", "确定"],
-  ja: ["ご注文やワインのおすすめは、<br>スタッフをお呼びください。", "OK"]
+  ko: ["주문이나 와인 추천을 원하시면<br>직원을 불러주세요.", "확인", "메뉴판 상단의 이용방법도 읽어주세요."],
+  en: ["For orders or wine recommendations,<br>please call our staff.", "OK", "Please also read the guide at the top of the menu."],
+  zh: ["如需点餐或葡萄酒推荐，<br>请呼叫工作人员。", "确定", "请同时阅读菜单顶部的使用说明。"],
+  ja: ["ご注文やワインのおすすめは、<br>スタッフをお呼びください。", "OK", "メニュー上部のご利用案内もご確認ください。"]
 };
 function showCallPop() {
   const l = location.hash.slice(1);
   // 언어가 정해진 주소(#ko 등)면 그 언어로, 아니면 4개 국어를 모두 보여줌
   const langs = CALL[l] ? [l] : ["ko", "en", "zh", "ja"];
   document.getElementById("callMsg").innerHTML =
-    langs.map((k, i) => `<p class="${i ? "sub" : ""}">${CALL[k][0]}</p>`).join("");
+    langs.map((k, i) => `<p class="${i ? "sub" : ""}">${CALL[k][0]}<br>${CALL[k][2]}</p>`).join("");
   document.getElementById("callOk").textContent = CALL[l] ? CALL[l][1] : "OK / 확인";
   document.getElementById("callPop").classList.add("on");
 }
