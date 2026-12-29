@@ -2,7 +2,7 @@
 
 QR 코드로 접속하는 kipo 요리 메뉴판입니다. English / 中文 / 日本語 / 한국어를 지원합니다.
 
-- 주소: https://dm55kim.github.io/kipo-menu/
+- 주소: https://kipo-sinsa.github.io/kipo-menu/
 - 언어별 바로가기: 주소 뒤에 `#en`, `#zh`, `#ja`, `#ko`
 
 ## 수정 방법
